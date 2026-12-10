@@ -19,6 +19,11 @@ test('preserves extended passages, bookmarks and notes while collapsing exact re
   assert.deepEqual(JSON.parse(result.stdout),{books:1,exported:4,duplicates:1});
   assert.match(await readFile(path.join(dir,'notes.md'),'utf8'),/> Моя заметка/);
   assert.equal(call('notes.md').status,1);
+  const tick = String.fromCharCode(96);
+  await writeFile(path.join(dir,'input'), item(passage+'Friday', '1. list\n'+tick+'code'+tick+'\n---\n[link](local)'));
+  assert.equal(call('literal.md').status,0);
+  const literal = await readFile(path.join(dir,'literal.md'),'utf8');
+  assert.ok(literal.includes('> 1\\. list\n> \\'+tick+'code\\'+tick+'\n> \\-\\-\\-\n> \\[link\\]\\(local\\)'));
   await writeFile(path.join(dir,'input'),'invalid');
   assert.equal(call('bad.md').status,1);
   await assert.rejects(readFile(path.join(dir,'bad.md')),{code:'ENOENT'});

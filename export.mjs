@@ -23,13 +23,16 @@ async function main(args) {
     books.get(book).push({metadata:metadata.slice(2), body});
   }
   if (!books.size) throw Error('No clippings found.');
-  const escape = s => s.replace(/[\\*_#[\]<>!&]/g, c => '\\' + c);
+  const escape = s => s.replace(/[!-/:-@[-\x60{-~]/g, c => '\\' + c);
   const out = ['# Kindle clippings', ''];
   for (const [book, entries] of books) {
     out.push('## ' + escape(book), '');
     for (const {metadata, body} of entries) {
       out.push(escape(metadata), '');
-      if (body) out.push(...body.split('\n').map(line => '> ' + escape(line)), '');
+      if (body) {
+        for (const line of body.split('\n')) out.push('> ' + escape(line));
+        out.push('');
+      }
     }
   }
   await writeFile(args[1], out.join('\n'), {flag:'wx'});
